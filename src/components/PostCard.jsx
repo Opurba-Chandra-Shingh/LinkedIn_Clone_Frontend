@@ -1,12 +1,58 @@
+import axios from "axios";
 import moment from "moment";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { FaRegComment } from "react-icons/fa6";
-import { VscThumbsup } from "react-icons/vsc";
+import { VscThumbsup, VscThumbsupFilled } from "react-icons/vsc";
+import { authDataContext } from "../context/AuthContext";
+import { userDataContext } from "../context/UserContext";
+import { IoMdSend } from "react-icons/io";
+import CommentCard from "./CommentCard";
 
 
 const PostCard = ({ post }) => {
 
     const [more, setMore] = useState(false);
+    const { serverUrl } = useContext(authDataContext);
+    const { getPosts, currentUser } = useContext(userDataContext);
+    const [likes, setLikes] = useState(post.like || []);
+
+    const [newComment, setNewComment] = useState("");
+    const [comments, setComments] = useState(post.comment || []);
+    const [viewComment, setViewComment] = useState(false);
+
+
+
+    const hndlLike = async (id) => {
+        try {
+            const res = await axios.get(`${serverUrl}/api/post/like/${id}`, { withCredentials: true });
+            // console.log(res);
+            setLikes(res.data.like);
+        } catch (error) {
+            console.log("Liked related error: ", error);
+        }
+    }
+
+    const hndlCommnent = async (id) => {
+        try {
+            const res = await axios.post(`${serverUrl}/api/post/comment/${id}`, {
+                content: newComment
+            }, { withCredentials: true });
+
+            // console.log(res);
+            setComments(res.data.comment);
+            setNewComment("");
+
+        } catch (error) {
+            console.log(error);
+
+        }
+    }
+
+    useEffect(() => {
+        getPosts()
+    }, [likes, setLikes, comments])
+
+
 
 
     return (
@@ -45,10 +91,28 @@ const PostCard = ({ post }) => {
             }
             <div className="mx-5 pb-2">
                 <div className="flex items-center gap-5">
-                    <div className="flex items-center gap-1 cursor-pointer rounded-xl p-0.5 hover:bg-gray-200"><VscThumbsup className="scale-x-[-1] text-xl" /> <span className="text-gray-700">12</span></div>
-                    <div className="flex items-center gap-1 cursor-pointer rounded-xl p-0.5 hover:bg-gray-200"><FaRegComment className="text-lg"/> <span className="text-gray-700">12</span></div>
+                    <div className="flex items-center gap-1 cursor-pointer rounded-xl p-0.5 hover:bg-gray-200" onClick={() => { hndlLike(post._id) }}>{likes.includes(currentUser._id) ? <VscThumbsupFilled className="scale-x-[-1] text-xl text-blue-600" /> : <VscThumbsup className="scale-x-[-1] text-xl" />} <span className="text-gray-700">{likes.length}</span></div>
+                    <div className="flex items-center gap-1 cursor-pointer rounded-xl p-0.5 hover:bg-gray-200" onClick={() => { setViewComment(prev => !prev) }}><FaRegComment className="text-lg" /> <span className="text-gray-700">{comments.length}</span></div>
                 </div>
+
             </div>
+            {
+                viewComment && <div>
+                    <div className="flex gap-2 items-center mx-4">
+                        <div className="w-9 h-9 rounded-full overflow-hidden"><img src={currentUser.profileImage} alt="" /></div>
+                        <div className="flex justify-between items-center border p-2 rounded-full w-full">
+                            <div className="w-full"><input type="text" value={newComment} onChange={(e) => { setNewComment(e.target.value) }} placeholder="Add a comment..." className="w-full focus:outline-none" size={1} /></div>
+                            <div className="cursor-pointer" onClick={() => { hndlCommnent(post._id) }}><IoMdSend className="text-2xl text-blue-600" /></div>
+                        </div>
+                    </div>
+                    <div className="max-h-45 overflow-auto my-3">
+                        {
+                            comments.map((comment, indx) => <CommentCard key={indx} comment={comment}></CommentCard>)
+                        }
+                    </div>
+                </div>
+            }
+
         </div>
     );
 };

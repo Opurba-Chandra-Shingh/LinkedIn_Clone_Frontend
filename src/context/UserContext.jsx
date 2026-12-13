@@ -45,7 +45,7 @@ const UserContext = ({children}) => {
 
 
     const value = {
-        currentUser, setCurrentUser, editProfile, setEditProfile, postCreate, setPostCreate, posts, setPosts
+        currentUser, setCurrentUser, editProfile, setEditProfile, postCreate, setPostCreate, posts, setPosts, getPosts
     }
 
     return (

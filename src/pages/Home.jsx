@@ -15,7 +15,7 @@ const Home = () => {
 
    
 
-    console.log(posts);
+    // console.log(posts);
 
     return (
         <div className="bg-gray-100 min-h-[100vh] relative">
