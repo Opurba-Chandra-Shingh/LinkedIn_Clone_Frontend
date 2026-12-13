@@ -1,5 +1,7 @@
 import moment from "moment";
 import { useState } from "react";
+import { FaRegComment } from "react-icons/fa6";
+import { VscThumbsup } from "react-icons/vsc";
 
 
 const PostCard = ({ post }) => {
@@ -41,8 +43,11 @@ const PostCard = ({ post }) => {
                     <img src={post.image} alt="post image" className="w-full h-120 object-contain" />
                 </div>
             }
-            <div>
-
+            <div className="mx-5 pb-2">
+                <div className="flex items-center gap-5">
+                    <div className="flex items-center gap-1 cursor-pointer rounded-xl p-0.5 hover:bg-gray-200"><VscThumbsup className="scale-x-[-1] text-xl" /> <span className="text-gray-700">12</span></div>
+                    <div className="flex items-center gap-1 cursor-pointer rounded-xl p-0.5 hover:bg-gray-200"><FaRegComment className="text-lg"/> <span className="text-gray-700">12</span></div>
+                </div>
             </div>
         </div>
     );

@@ -1,7 +1,7 @@
 import Nav from "../components/Nav.jsx";
 import { FiCamera } from "react-icons/fi";
 import { FaCirclePlus } from "react-icons/fa6";
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import { userDataContext } from "../context/UserContext.jsx";
 import EditProfile from "../components/EditProfile.jsx";
 import { FaPen } from "react-icons/fa6";
