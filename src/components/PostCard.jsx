@@ -7,20 +7,24 @@ import { authDataContext } from "../context/AuthContext";
 import { userDataContext } from "../context/UserContext";
 import { IoMdSend } from "react-icons/io";
 import CommentCard from "./CommentCard";
+import AcceptModal from "./AcceptModal";
 
 
 const PostCard = ({ post }) => {
 
     const [more, setMore] = useState(false);
     const { serverUrl } = useContext(authDataContext);
-    const { getPosts, currentUser } = useContext(userDataContext);
+    const { getPosts, currentUser, mySentConnections, setMySentConnections, myPendingConnection } = useContext(userDataContext);
     const [likes, setLikes] = useState(post.like || []);
 
     const [newComment, setNewComment] = useState("");
     const [comments, setComments] = useState(post.comment || []);
     const [viewComment, setViewComment] = useState(false);
 
-    
+    const [showAcceptModal, setShowAcceptModal] = useState(false);
+
+
+
 
 
 
@@ -50,7 +54,7 @@ const PostCard = ({ post }) => {
         }
     }
 
-    
+
 
     useEffect(() => {
         getPosts()
@@ -58,20 +62,36 @@ const PostCard = ({ post }) => {
 
 
     const sendConnection = async (id) => {
-            console.log("receiver : ", id);
+        console.log("receiver : ", id);
         try {
             const receiver = id;
 
             const res = await axios.get(`${serverUrl}/api/connection/send/${receiver}`, { withCredentials: true })
             console.log(res);
+            // console.log(res.data.newConnection);
+
+            setMySentConnections([...mySentConnections, res.data.newConnection])
+            // console.log(mySentConnections);
+
         } catch (error) {
-            console.log("send connection error ; ", error)
+            console.log("send connection error ; ", error.response.data)
         }
     }
 
 
+
+
+
     return (
-        <div className="bg-white w-full rounded-2xl flex flex-col gap-2">
+        <div className="bg-white w-full rounded-2xl flex flex-col gap-2 relative">
+
+            {showAcceptModal && (
+                <AcceptModal
+                    post={post}
+                    setShowAcceptModal={setShowAcceptModal}
+                />
+            )}
+
             <div className="flex justify-between items-center">
                 <div className="flex gap-2 items-center mt-3 mx-3">
                     <div className="w-12 h-12 rounded-full overflow-hidden"><img src={post.author.profileImage} alt="post owner profile" /></div>
@@ -80,7 +100,22 @@ const PostCard = ({ post }) => {
                         <div className="text-gray-500 text-sm">{moment(post.createdAt).fromNow()}</div>
                     </div>
                 </div>
-                <button onClick={()=>{sendConnection(post.author._id)}} className="p-1 px-3 mr-5 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">Connect</button>
+
+                {/* <button onClick={()=>{sendConnection(post.author._id)}} className="p-1 px-3 mr-5 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">Connect</button> */}
+
+                {
+                    mySentConnections.some((connection) => connection.receiver == post.author._id && connection.status == "pending") ? <button className="p-1 px-3 mr-5 rounded-full border text-sm  cursor-pointer">
+                        Request sent
+                    </button> : mySentConnections.some((connection) => connection.receiver == post.author._id && connection.status == "accepted") ? <button className="p-1 px-3 mr-5 rounded-full border text-sm  cursor-pointer">
+                        Connected
+                    </button> : myPendingConnection.some((connection) => connection.sender == post.author._id && connection.status == "pending") ? <button className="p-1 px-3 mr-5 rounded-full border border-green-400 text-green-400 text-sm font-medium cursor-pointer" onClick={() => setShowAcceptModal(true)}>
+                        Accept
+                    </button>: myPendingConnection.some((connection) => connection.sender == post.author._id && connection.status == "accepted") ? <button className="p-1 px-3 mr-5 rounded-full border text-sm  cursor-pointer">
+                        Connected
+                    </button> : <button onClick={() => { sendConnection(post.author._id) }} className="p-1 px-3 mr-5 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">
+                        Connect
+                    </button>
+                }
             </div>
 
             <div className="mx-3 mt-2">

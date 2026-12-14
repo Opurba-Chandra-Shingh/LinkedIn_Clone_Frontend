@@ -30,16 +30,44 @@ const UserContext = ({children}) => {
 
     const getMyConnections = async()=>{
         try {
-            const allConnections = await axios.get(`${serverUrl}/api/connection/getconnections`, {withCredentials:true});
+            const res = await axios.get(`${serverUrl}/api/connection/getconnections`, {withCredentials:true});
+            // console.log(res);
+            
+            const allConnections = res.data;
 
             const sentConnections = allConnections.filter((connection)=>connection.sender==currentUser._id);
+            // console.log("sentConnections: ",sentConnections);
             setMySentConnections(sentConnections);
+
+
             const pendingConnections = allConnections.filter((connection)=>connection.receiver==currentUser._id);
+            // console.log("pendingConnections: ",pendingConnections);
             setMyPendingConnection(pendingConnections);
 
         } catch (error) {
             console.log("Connection fetching related error: ", error);
             
+        }
+    }
+
+    const onAcceptConnection = async (id) => {
+        console.log("Accept connection:", id);
+
+        try {
+            const res = await axios.get(`${serverUrl}/api/connection/accept/${id}`, {withCredentials:true});
+            console.log(res);
+        } catch (error) {
+            console.log(error.response)
+        }
+
+    }
+    const onRejectConnection = async (id) => {
+        console.log("Reject connection:", id);
+        try {
+            const res = await axios.get(`${serverUrl}/api/connection/reject/${id}`, {withCredentials:true});
+            console.log(res);
+        } catch (error) {
+            console.log(error.response)
         }
     }
 
@@ -65,7 +93,7 @@ const UserContext = ({children}) => {
 
 
     const value = {
-        currentUser, setCurrentUser, editProfile, setEditProfile, postCreate, setPostCreate, posts, setPosts, getPosts, mySentConnections, setMySentConnections, myPendingConnection, setMyPendingConnection
+        currentUser, setCurrentUser, editProfile, setEditProfile, postCreate, setPostCreate, posts, setPosts, getPosts, mySentConnections, setMySentConnections, myPendingConnection, setMyPendingConnection, onAcceptConnection, onRejectConnection
     }
 
     return (
