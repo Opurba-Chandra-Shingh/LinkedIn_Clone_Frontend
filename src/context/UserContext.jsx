@@ -13,6 +13,8 @@ const UserContext = ({children}) => {
     const [editProfile, setEditProfile] = useState(false);
     const [postCreate, setPostCreate] = useState(false);
     const [posts, setPosts] = useState([]);
+    const [mySentConnections, setMySentConnections] = useState([]);
+    const [myPendingConnection, setMyPendingConnection] = useState([]);
 
 
     const getCurrentUser = async()=>{
@@ -26,15 +28,33 @@ const UserContext = ({children}) => {
         }
     }
 
+    const getMyConnections = async()=>{
+        try {
+            const allConnections = await axios.get(`${serverUrl}/api/connection/getconnections`, {withCredentials:true});
+
+            const sentConnections = allConnections.filter((connection)=>connection.sender==currentUser._id);
+            setMySentConnections(sentConnections);
+            const pendingConnections = allConnections.filter((connection)=>connection.receiver==currentUser._id);
+            setMyPendingConnection(pendingConnections);
+
+        } catch (error) {
+            console.log("Connection fetching related error: ", error);
+            
+        }
+    }
+
     const getPosts = async()=>{
         try {
             const res = await axios.get(`${serverUrl}/api/post/getposts`,{withCredentials:true});
-            setPosts(res.data);            
+            setPosts(res.data);
+            getMyConnections();            
         } catch (error) {
             console.log(error);
             
         }
     }
+
+    
 
     
     useEffect(()=>{
@@ -45,7 +65,7 @@ const UserContext = ({children}) => {
 
 
     const value = {
-        currentUser, setCurrentUser, editProfile, setEditProfile, postCreate, setPostCreate, posts, setPosts, getPosts
+        currentUser, setCurrentUser, editProfile, setEditProfile, postCreate, setPostCreate, posts, setPosts, getPosts, mySentConnections, setMySentConnections, myPendingConnection, setMyPendingConnection
     }
 
     return (

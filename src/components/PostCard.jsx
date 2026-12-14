@@ -20,6 +20,8 @@ const PostCard = ({ post }) => {
     const [comments, setComments] = useState(post.comment || []);
     const [viewComment, setViewComment] = useState(false);
 
+    
+
 
 
     const hndlLike = async (id) => {
@@ -48,21 +50,37 @@ const PostCard = ({ post }) => {
         }
     }
 
+    
+
     useEffect(() => {
         getPosts()
     }, [likes, setLikes, comments])
 
 
+    const sendConnection = async (id) => {
+            console.log("receiver : ", id);
+        try {
+            const receiver = id;
+
+            const res = await axios.get(`${serverUrl}/api/connection/send/${receiver}`, { withCredentials: true })
+            console.log(res);
+        } catch (error) {
+            console.log("send connection error ; ", error)
+        }
+    }
 
 
     return (
         <div className="bg-white w-full rounded-2xl flex flex-col gap-2">
-            <div className="flex gap-2 items-center mt-3 mx-3">
-                <div className="w-12 h-12 rounded-full overflow-hidden"><img src={post.author.profileImage} alt="post owner profile" /></div>
-                <div>
-                    <div className="font-semibold">{post.author.firstName} {post.author.lastName}</div>
-                    <div className="text-gray-500 text-sm">{moment(post.createdAt).fromNow()}</div>
+            <div className="flex justify-between items-center">
+                <div className="flex gap-2 items-center mt-3 mx-3">
+                    <div className="w-12 h-12 rounded-full overflow-hidden"><img src={post.author.profileImage} alt="post owner profile" /></div>
+                    <div>
+                        <div className="font-semibold">{post.author.firstName} {post.author.lastName}</div>
+                        <div className="text-gray-500 text-sm">{moment(post.createdAt).fromNow()}</div>
+                    </div>
                 </div>
+                <button onClick={()=>{sendConnection(post.author._id)}} className="p-1 px-3 mr-5 rounded-full bg-blue-600 text-white text-sm font-medium cursor-pointer">Connect</button>
             </div>
 
             <div className="mx-3 mt-2">
